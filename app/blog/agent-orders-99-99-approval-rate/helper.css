@@ -1,0 +1,39 @@
+/* Chargeback-rate calculator. Classes start with cr-. Uses tokens from globals.css. */
+.cr { margin: 28px 0; padding: clamp(18px, 3vw, 28px); background: var(--tint-3); border: 1px solid var(--line); border-radius: 18px; color: var(--ink); min-width: 0 }
+.cr * { box-sizing: border-box }
+.cr-title { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 3vw, 28px); line-height: 1.15; margin: 0 0 10px; color: var(--brand-dark) }
+.cr-lead, .cr-hint { font-size: 16px; line-height: 1.55; margin: 0 0 10px; color: var(--ink-2) }
+.cr-hint { color: var(--muted); font-size: 15px }
+.cr-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 16px 0 }
+@media (min-width: 640px) { .cr-form { grid-template-columns: repeat(2, minmax(0, 1fr)) } .cr-field-wide { grid-column: 1 / -1 } }
+.cr-field label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--ink) }
+.cr-unit { font-weight: 400; color: var(--muted) }
+.cr-field input { width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1.5px solid var(--lilac-2); border-radius: 12px }
+.cr-field input:focus-visible, .cr-actions button:focus-visible, .cr-method summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
+.cr-field input[aria-invalid="true"] { border-color: var(--red) }
+.cr-err { color: var(--red); font-size: 14px; margin: 6px 0 0 }
+.cr-out { margin-top: 8px; min-width: 0 }
+.cr-empty { margin: 0; padding: 14px 16px; background: #fff; border: 1px dashed var(--lilac-2); border-radius: 12px; color: var(--muted); font-size: 15px }
+.cr-verdict { font-family: var(--serif); font-size: clamp(26px, 4vw, 34px); line-height: 1.1; margin: 0 0 4px; color: var(--brand-dark) }
+.cr-v-higher { color: var(--red) } .cr-v-lower { color: var(--green) }
+.cr-vnote { font-size: 14px; color: var(--muted); margin: 0 0 14px }
+.cr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+@media (min-width: 760px) { .cr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+.cr-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0 }
+.cr-card h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--muted) }
+.cr-card p { margin: 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere }
+.cr-big { font-family: var(--serif); font-size: clamp(26px, 5vw, 32px) !important; line-height: 1.1 !important; color: var(--brand-dark); margin-bottom: 4px !important }
+.cr-small { font-size: 17px !important; font-family: var(--sans) }
+.cr-warn { color: var(--ink-2); font-size: 14px; margin: 8px 0 0; padding-left: 10px; border-left: 3px solid var(--brand-mid) }
+.cr-corr, .cr-need { font-size: 15px; margin: 14px 0 0 }
+.cr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px }
+.cr-actions button { min-height: 48px; min-width: 48px; padding: 10px 20px; font: inherit; font-weight: 600; border-radius: 999px; cursor: pointer; background: var(--brand); color: #fff; border: 1.5px solid var(--brand) }
+.cr-actions button:hover { background: var(--brand-dark); border-color: var(--brand-dark) }
+.cr-actions .cr-ghost { background: transparent; color: var(--brand-dark); border-color: var(--lilac-2) }
+.cr-actions .cr-ghost:hover { background: var(--tint-2); color: var(--brand-dark) }
+.cr-method { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px }
+.cr-method summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--brand-dark) }
+.cr-method ul { padding-left: 20px; margin: 8px 0 }
+.cr-method li, .cr-caveat { font-size: 15px; line-height: 1.55; margin-bottom: 8px; overflow-wrap: anywhere }
+.cr-src-h { margin: 14px 0 4px; font-size: 15px }
+.cr a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px }
