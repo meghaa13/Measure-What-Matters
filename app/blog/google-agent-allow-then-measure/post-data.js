@@ -178,4 +178,5 @@ export const disclosure = {
 export const related = [
   { href: "/blog/ai-agent-traffic-how-much-to-plan-for", title: "4 Uber rides from AI agents in Halloween week: what to plan for", note: "Sizing an AI change before you spend on it." },
   { href: "/blog/track-ai-mode-traffic-ga4", title: "Google says AI Mode earns less. What can you measure?", note: "A test you can run on your own GA4 property." },
+  { href: "/blog/agent-orders-99-99-approval-rate", title: "Agent orders: what a 99.99% approval rate hides", note: "After you separate agent visits, record agent orders and their chargebacks." },
 ];

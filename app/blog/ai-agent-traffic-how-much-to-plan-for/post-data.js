@@ -306,4 +306,5 @@ export const related = [
   { title: "A $805M consent audit, step by step", href: "/blog/italy-meta-805m-consent-audit", note: "If bots and agents are in your numbers, check the consent layer that feeds them." },
   { title: "Lead Path X-Ray", href: "/apps/lead-path", note: "Follow one visit from an ad link to the CRM and see where its source gets lost." },
   { title: "Tag Health Scan", href: "/apps/tag-scanner", note: "Scan a site's Google tag and GTM setup." },
+  { title: "Agent orders: what a 99.99% approval rate hides", href: "/blog/agent-orders-99-99-approval-rate", note: "Once agent traffic is in your numbers, what to record about the orders it places." },
 ];

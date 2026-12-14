@@ -243,4 +243,5 @@ export const related = [
   { title: "Lead Path X-Ray", href: "/apps/lead-path", note: "Follow one visit from an ad link to the CRM and see where its source gets lost." },
   { title: "Tag Health Scan", href: "/apps/tag-scanner", note: "Scan a site's Google tag and GTM setup." },
   { title: "CRO X-Ray", href: "/apps/cro-xray", note: "Conversion problems you can't see from your own desk, with the evidence." },
+  { title: "Google says server-side GTM will send full IPs to Ads in 2027", href: "/blog/google-says-server-side-gtm-full-ip-google-ads-2027", note: "Another Google measurement change to plan for." },
 ];

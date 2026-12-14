@@ -146,4 +146,5 @@ export const disclosure = {
 export const related = [
   { href: "/blog/google-agent-allow-then-measure", title: "Google-Agent: allow it, then measure it", note: "Separate agent visits from your conversion rate first." },
   { href: "/blog/ai-agent-traffic-how-much-to-plan-for", title: "4 Uber rides from AI agents in Halloween week: what to plan for", note: "How much agent traffic to plan for." },
+  { href: "/blog/gemini-4-neon-vs-gpt-6-2-astra-cost-per-task", title: "Neon or Astra? Cost your own task before you pick", note: "Another calculator that works from your own numbers." },
 ];
