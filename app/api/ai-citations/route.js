@@ -4,7 +4,9 @@
 //                                       was cited (linked) or mentioned. The client runs the 5 asks in parallel.
 // This is a sample run now, not a total: no AI vendor publishes citation counts.
 import Anthropic from "@anthropic-ai/sdk";
-import { NextResponse } from "next/server";
+import { captureGeneration, safeId } from "../../lib/ai-observability";
+import { after, NextResponse } from "next/server";
+import { flushLogs, log } from "../../lib/posthog-logs";
 import { parseInput } from "../../apps/tag-scanner/engine/discover";
 import { safeFetch } from "../../apps/tag-scanner/engine/fetcher";
 
@@ -24,6 +26,7 @@ function limited(ip) {
 }
 
 const client = () => new Anthropic({ timeout: 24000, maxRetries: 0 });
+
 const bare = (h) => h.replace(/^www\./, "").toLowerCase();
 
 async function siteSummary(url) {
@@ -47,6 +50,9 @@ export async function POST(req) {
   try { body = await req.json(); } catch { /* empty */ }
   const input = parseInput(body.url);
   if (input.kind !== "url") return NextResponse.json({ error: "Enter a website address." }, { status: 400 });
+  // One citation check = one session; each request is one trace. The ids come from the browser (anonymous posthog-js id).
+  const ctx = { traceId: crypto.randomUUID(), sessionId: safeId(body.session), distinctId: safeId(body.distinct_id) };
+  const generate = (name, params) => captureGeneration(ctx, name, params, () => client().beta.messages.create(params));
 
   try {
     if (body.step === "questions") {
@@ -54,7 +60,7 @@ export async function POST(req) {
       const hit = cached(key); if (hit) return NextResponse.json(hit);
       if (limited(ip)) return NextResponse.json({ error: "Daily limit reached. Try again tomorrow." }, { status: 429 });
       const site = await siteSummary(input.url);
-      const res = await client().beta.messages.create({
+      const res = await generate("citation_questions", {
         model: MODEL, max_tokens: 16000,
         output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", properties: { brand: { type: "string" }, questions: { type: "array", items: { type: "string" } } }, required: ["brand", "questions"], additionalProperties: false } } },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
@@ -76,7 +82,7 @@ export async function POST(req) {
       const hit = cached(key); if (hit) return NextResponse.json(hit);
       if (limited(ip)) return NextResponse.json({ error: "Daily limit reached. Try again tomorrow." }, { status: 429 });
 
-      const res = await client().beta.messages.create({
+      const res = await generate("citation_ask", {
         model: MODEL, max_tokens: 16000,
         output_config: { effort: "low" },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
@@ -106,6 +112,9 @@ export async function POST(req) {
     }
     return NextResponse.json({ error: "Unknown step." }, { status: 400 });
   } catch (e) {
+    // PostHog Logs: failure class and status only, never the message, prompt or site.
+    log("error", "ai citation check failed", { route: "/api/ai-citations", step: String(body.step), error_type: e?.constructor?.name, status: e?.status });
+    after(flushLogs);
     if (e instanceof Anthropic.RateLimitError) return NextResponse.json({ error: "The AI service is busy. Try again in a minute." }, { status: 429 });
     if (e instanceof Anthropic.APIError) return NextResponse.json({ error: `AI service error (${e.status}).` }, { status: 502 });
     return NextResponse.json({ error: "The check didn't complete. Try again." }, { status: 500 });
