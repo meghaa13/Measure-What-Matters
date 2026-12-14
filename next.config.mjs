@@ -11,6 +11,11 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
 ];
 
+// Proxy PostHog through our own domain so ad blockers don't drop events.
+// Follows the region in NEXT_PUBLIC_POSTHOG_HOST: us.i.posthog.com or eu.i.posthog.com
+const posthogApiHost = new URL(process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com").hostname;
+const posthogAssetHost = posthogApiHost.replace(".i.posthog.com", "-assets.i.posthog.com");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Don't advertise the framework in an "x-powered-by" header.
@@ -19,6 +24,15 @@ const nextConfig = {
   async redirects() {
     return redirects;
   },
+  async rewrites() {
+    return [
+      { source: "/ingest/static/:path*", destination: `https://${posthogAssetHost}/static/:path*` },
+      { source: "/ingest/array/:path*", destination: `https://${posthogAssetHost}/array/:path*` },
+      { source: "/ingest/:path*", destination: `https://${posthogApiHost}/:path*` },
+    ];
+  },
+  // Required to support PostHog trailing-slash API requests.
+  skipTrailingSlashRedirect: true,
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

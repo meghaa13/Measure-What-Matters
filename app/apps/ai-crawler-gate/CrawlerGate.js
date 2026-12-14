@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import posthog from "posthog-js";
 import ScrollEffects from "../../ScrollEffects";
 import SiteChrome from "../../SiteChrome";
 import { toolEvent, formSubmit, TOOLS } from "../../lib/analytics";
@@ -38,14 +39,17 @@ function Citations({ site }) {
   const [brand, setBrand] = useState("");
   const [answers, setAnswers] = useState({});
   const [msg, setMsg] = useState("");
+  // One citation check (questions + asks) is one AI Observability session; the id is random, not personal.
+  const [checkId] = useState(() => globalThis.crypto.randomUUID());
+  const ph = () => ({ session: checkId, ...(posthog.__loaded ? { distinct_id: posthog.get_distinct_id() } : {}) });
 
   const ask = async (q, b) => {
-    const r = await fetch("/api/ai-citations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ step: "ask", url: site, question: q, brand: b }) }).then((x) => x.json()).catch(() => ({ error: true }));
+    const r = await fetch("/api/ai-citations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ step: "ask", url: site, question: q, brand: b, ...ph() }) }).then((x) => x.json()).catch(() => ({ error: true }));
     setAnswers((a) => ({ ...a, [q]: r }));
   };
   const getQuestions = async () => {
     if (qs.length) return { questions: qs, brand };
-    const res = await fetch("/api/ai-citations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ step: "questions", url: site }) });
+    const res = await fetch("/api/ai-citations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ step: "questions", url: site, ...ph() }) });
     const json = await res.json().catch(() => ({}));
     if (res.status === 503) { setState("off"); return null; }
     if (!res.ok) { setState("error"); setMsg(json.error || "Couldn't start the check."); return null; }

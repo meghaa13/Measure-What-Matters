@@ -1,6 +1,7 @@
 // POST /api/scan  { input: "example.com" | "GTM-XXXX G-XXXX" }
 // URL or tag ID → find IDs → fetch configs from Google → parse as data → rules → summary.
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { flushLogs, log } from "../../lib/posthog-logs";
 import { describePage, findSite, parseInput } from "../../apps/tag-scanner/engine/discover";
 import { fetchContainer } from "../../apps/tag-scanner/engine/parse";
 import { mergeFindings, rank, readGtag, readGtm, runRules, score, SCORE_NOTE } from "../../apps/tag-scanner/engine/rules";
@@ -29,7 +30,11 @@ const HOUR = 3_600_000;
 
 export async function POST(req) {
   const ip = req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
-  if (limited(ip)) return NextResponse.json({ error: "Too many scans. Try again in a minute." }, { status: 429 });
+  if (limited(ip)) {
+    log("warn", "tag scan rate limited", { route: "/api/scan" });
+    after(flushLogs);
+    return NextResponse.json({ error: "Too many scans. Try again in a minute." }, { status: 429 });
+  }
 
   let body = {};
   try { body = await req.json(); } catch { /* empty */ }
@@ -105,6 +110,9 @@ export async function POST(req) {
 
   // Anonymous aggregate for the annual report: rule hits only, no site or IDs.
   console.log(JSON.stringify({ evt: "tag_scan", source: site.source, score: total, rules: findings.map((f) => f.rule) }));
+  // PostHog Logs: one line per finished scan, no site or IDs.
+  log("info", "tag scan completed", { route: "/api/scan", source: site.source, score: total, findings_count: findings.length, containers_count: containers.length });
+  after(flushLogs);
 
   const value = {
     host, score: total, scoreNote: SCORE_NOTE, snapshot, summary, findings,

@@ -6,7 +6,18 @@
 // faq_interaction, ui_interaction, form_*, tool_*, engagement, consent.
 // Never push what a visitor typed (names, emails, URLs). The only exception is
 // the domain part of an email (email_domain), never the address itself.
+import posthog from "posthog-js";
 import { canStoreIds } from "./region";
+
+// The dataLayer events that are also sent to PostHog: the business actions only.
+// Page views, scroll depth, section views and nav/ui clicks are left to PostHog's
+// own pageview and autocapture.
+const POSTHOG_EVENTS = new Set([
+  "tool_start", "tool_complete", "tool_error", "tool_action",
+  "form_start", "form_submit",
+  "cta_click", "secondary_cta_click", "outbound_click",
+  "call_booked", "helper_used",
+]);
 
 const SESSION_GAP = 30 * 60 * 1000; // a session ends after 30 minutes of inactivity
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/-/g, "").slice(0, 20);
@@ -61,6 +72,10 @@ export function track(event, params = {}) {
   if (typeof window === "undefined") return;
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event, ...context(), ...params });
+  if (POSTHOG_EVENTS.has(event) && posthog.__loaded) {
+    const { email_domain, ...props } = params; // no part of an email goes on the event
+    posthog.capture(event, props);
+  }
 }
 
 // Forget stored IDs (called when analytics consent is rejected).
